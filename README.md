@@ -93,21 +93,49 @@ docker build -t payment-service:v1.0.0 apps/payment-service
 docker run -p 8080:8080 payment-service:v1.0.0
 ```
 
-## Deploying Infrastructure
+## Step-by-Step Execution Guide (End-to-End)
 
-```bash
-cd terraform
-terraform init
-terraform plan
-terraform apply
-```
+### Prerequisites
+- **Python** `3.10+` & **Docker**
+- **Terraform** `>= 1.5.0`, **Azure CLI** (`az`), and **kubectl**
 
-## Deploying GitOps Workloads
-
-```bash
-az aks get-credentials --resource-group rg-aks-zerotrust-prod --name aks-zerotrust-prod-01
-kubectl apply -f gitops/bootstrap/argocd-root-app.yaml
-```
+### Execution Steps
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/zero-trust-kubernetes-gitops.git
+   cd zero-trust-kubernetes-gitops
+   ```
+2. **Run Payment Service unit tests & start locally**
+   ```bash
+   cd apps/payment-service
+   pip install -r requirements.txt
+   pytest -q
+   uvicorn src.app:app --reload --port 8080
+   cd ../..
+   ```
+3. **Format, initialize, and validate AKS Terraform modules**
+   ```bash
+   terraform -chdir=terraform fmt -check -recursive
+   terraform -chdir=terraform init -backend=false
+   terraform -chdir=terraform validate
+   ```
+4. **Provision AKS cluster infrastructure on Azure**
+   ```bash
+   az login
+   az account set --subscription "<SUBSCRIPTION_ID>"
+   terraform -chdir=terraform plan -out=tfplan
+   terraform -chdir=terraform apply tfplan
+   ```
+5. **Fetch AKS credentials and bootstrap ArgoCD, Cilium & Kyverno policies**
+   ```bash
+   az aks get-credentials --resource-group rg-aks-zerotrust-prod --name aks-zerotrust-prod-01
+   kubectl apply -f gitops/network-policies/cilium-default-deny-all.yaml
+   kubectl apply -f gitops/policies/kyverno-disallow-root.yaml
+   kubectl apply -f gitops/bootstrap/argocd-root-app.yaml
+   ```
+6. **CI/CD & Cleanup**
+   - Pipelines: [.github/workflows/payment-service-ci.yml](./.github/workflows/payment-service-ci.yml), [.github/workflows/gitops-validation.yml](./.github/workflows/gitops-validation.yml), and [azure-pipelines.yml](./azure-pipelines.yml).
+   - Teardown: `terraform -chdir=terraform destroy`.
 
 ## Author
 
