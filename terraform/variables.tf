@@ -35,7 +35,7 @@ variable "aks_clusters" {
     aks_subnet_id           = optional(string, null)
     environment             = optional(string, "production")
     tags                    = optional(map(string), {})
-    additional_node_pools   = optional(map(object({
+    additional_node_pools = optional(map(object({
       vm_size             = string
       node_count          = optional(number, 3)
       enable_auto_scaling = optional(bool, true)
