@@ -140,5 +140,5 @@ docker run -p 8080:8080 payment-service:v1.0.0
 ## Author
 
 **Gunjan Kumar Gaurav**  
-*Senior Cloud & DevSecOps Consultant*  
+*Cloud and DevOps Engineer*  
 [LinkedIn](https://www.linkedin.com/in/gunjan-gaurav) • [GitHub](https://github.com/gunjankumargaurav7350)
